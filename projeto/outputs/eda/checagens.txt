@@ -1,0 +1,8 @@
+Imagens de treino: 9000
+Imagens de validação: 2250
+Formatos encontrados (altura, largura, canais): [(224, 224, 3)]
+IDs repetidos entre treino e validação: 0
+Caminhos repetidos entre treino e validação: 0
+Rótulos dos manifestos batem com labels.csv: True
+Imagens quase totalmente brancas (frac_fundo > 0.9): 1891
+Nitidez mínima / mediana / máxima: 0.0 / 574.3 / 3384.2

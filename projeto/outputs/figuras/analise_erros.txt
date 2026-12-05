@@ -1,0 +1,34 @@
+ANÁLISE DE ERROS - proposta (D) no robustness.csv
+
+Erros: 560 de 2250 (24.9%)
+
+Taxa de erro por perturbação (A = baseline, D = proposta):
+                  erro_A  erro_D
+perturbacao                     
+JPEG               0.121   0.112
+brilho/contraste   0.410   0.357
+desfoque           0.475   0.308
+ruído              0.381   0.219
+
+10 confusões mais frequentes da proposta (real -> predito), por perturbação:
+               n  JPEG  brilho/contraste  desfoque  ruído
+label pred_D                                             
+ADI   BACK    51     6                44         1      0
+NORM  MUC     49    10                14        24      1
+STR   MUC     49     1                21        27      0
+TUM   MUC     30     1                 7        22      0
+NORM  TUM     28     1                 5         0     22
+DEB   STR     26     0                 4        19      3
+TUM   NORM    26     2                 5        17      2
+      MUS     26     1                16         0      9
+MUS   MUC     24     1                 7        16      0
+      STR     23     4                 0        15      4
+
+Confiança média (D): acertos = 0.656, erros = 0.435
+  com confiança >= 0.5: 63.1% das imagens, acurácia 0.889
+  com confiança >= 0.8: 22.5% das imagens, acurácia 0.968
+
+Baseline errava e proposta acerta (consertados): 314
+Baseline acertava e proposta erra (piorados):     94
+Consertados por perturbação: {'desfoque': 111, 'ruído': 111, 'brilho/contraste': 63, 'JPEG': 29}
+Piorados por perturbação:    {'brilho/contraste': 33, 'JPEG': 24, 'ruído': 20, 'desfoque': 17}

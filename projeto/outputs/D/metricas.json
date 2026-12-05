@@ -1,0 +1,67 @@
+{
+  "config": "D",
+  "seed": 42,
+  "tempo_treino_s": 0.8,
+  "validacao": {
+    "acuracia": 0.9373,
+    "f1_macro": 0.9375,
+    "f1_por_classe": {
+      "ADI": 0.9841,
+      "BACK": 0.994,
+      "DEB": 0.9268,
+      "LYM": 0.9859,
+      "MUC": 0.9435,
+      "MUS": 0.9165,
+      "NORM": 0.9051,
+      "STR": 0.8867,
+      "TUM": 0.8946
+    },
+    "avaliador_oficial_ok": true
+  },
+  "estresse": {
+    "acuracia": 0.8191,
+    "f1_macro": 0.821,
+    "f1_por_classe": {
+      "ADI": 0.8917,
+      "BACK": 0.9341,
+      "DEB": 0.8304,
+      "LYM": 0.9593,
+      "MUC": 0.7026,
+      "MUS": 0.8262,
+      "NORM": 0.7292,
+      "STR": 0.744,
+      "TUM": 0.7719
+    },
+    "f1_macro_por_perturbacao": {
+      "brightness_contrast": 0.7846,
+      "jpeg": 0.8899,
+      "gaussian_blur": 0.7281,
+      "gaussian_noise": 0.8757
+    }
+  },
+  "tempo_inferencia_robustez_s": 0.1,
+  "nucleos_cpu": 16,
+  "robustez": {
+    "acuracia": 0.7511,
+    "f1_macro": 0.7525,
+    "f1_por_classe": {
+      "ADI": 0.8058,
+      "BACK": 0.8986,
+      "DEB": 0.7815,
+      "LYM": 0.9652,
+      "MUC": 0.5917,
+      "MUS": 0.7211,
+      "NORM": 0.6486,
+      "STR": 0.664,
+      "TUM": 0.6957
+    },
+    "f1_macro_por_perturbacao": {
+      "brightness_contrast": 0.6373,
+      "jpeg": 0.8884,
+      "gaussian_blur": 0.6969,
+      "gaussian_noise": 0.7722
+    },
+    "avaliador_oficial_ok": true
+  },
+  "queda_f1_validacao_para_robustez": 0.185
+}

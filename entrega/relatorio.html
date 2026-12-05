@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>PathoShift-CRC: processamento robusto de imagens histopatológicas</title>
+<style>
+  @page { size: A4; margin: 16mm 17mm 16mm 17mm; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Cambria", "Georgia", serif; font-size: 10pt; line-height: 1.38;
+         color: #1a1a1a; margin: 0; text-align: justify; hyphens: auto; }
+  h1 { font-size: 15.5pt; text-align: center; margin: 0 0 4pt; line-height: 1.25; }
+  .autores { text-align: center; font-size: 10.5pt; margin: 0 0 2pt; }
+  .info { text-align: center; font-size: 9pt; color: #444; margin: 0 0 10pt; }
+  .resumo { border-top: 1px solid #999; border-bottom: 1px solid #999; padding: 6pt 0;
+            margin-bottom: 8pt; font-size: 9.5pt; }
+  h2 { font-size: 11.5pt; margin: 10pt 0 3pt; break-after: avoid; }
+  h3 { font-size: 10.3pt; margin: 7pt 0 2pt; break-after: avoid; }
+  p { margin: 0 0 5pt; }
+  ul, ol { margin: 0 0 5pt; padding-left: 16pt; }
+  li { margin-bottom: 1.5pt; }
+  figure { margin: 6pt 0 8pt; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; }
+  figcaption { font-size: 8.6pt; color: #333; text-align: justify; margin-top: 2pt; }
+  table { border-collapse: collapse; margin: 4pt auto 3pt; font-size: 8.9pt; break-inside: avoid; }
+  th, td { padding: 2pt 6pt; border-bottom: 1px solid #ccc; text-align: center; }
+  th { border-bottom: 1.5px solid #333; border-top: 1.5px solid #333; font-weight: bold; }
+  td:first-child, th:first-child { text-align: left; }
+  tr.destaque td { font-weight: bold; background: #fbf3dc; }
+  .legenda-tab { font-size: 8.6pt; color: #333; text-align: center; margin: 0 0 8pt; }
+  code { font-family: Consolas, monospace; font-size: 8.8pt; }
+  .lado { display: flex; gap: 10pt; align-items: flex-start; break-inside: avoid; }
+  .lado > div { flex: 1; }
+  .quebra { break-before: page; }
+  .refs p { font-size: 8.9pt; text-align: left; margin-bottom: 3pt; padding-left: 14pt; text-indent: -14pt; }
+  .apendice { font-size: 9.3pt; }
+</style>
+</head>
+<body>
+
+<h1>PathoShift-CRC: filtro de mediana e normalização de luminosidade<br>para classificação robusta de tecidos colorretais</h1>
+<p class="autores">Pedro Rangel · Thiago Alves · Luiz Azeredo · João Carneiro</p>
+<p class="info">Processamento de Imagens: Trabalho Final · Dezembro de 2026</p>
+
+<div class="resumo"><b>Resumo.</b> Investigamos se um pré-processamento simples, um filtro de
+mediana 3×3 seguido da padronização do canal de luminosidade L no espaço LAB, torna mais
+robusto um classificador clássico de tecidos colorretais em H&amp;E. Cada imagem é descrita por
+43 características de cor, textura (LBP) e bordas, classificadas por uma Random Forest. Com
+classificador e características fixos, comparamos o baseline, duas ablações e a proposta. A
+configuração final foi escolhida numa validação perturbada criada por nós, sem uso do
+<code>robustness.csv</code>. Na avaliação final de robustez, o F1-macro subiu de 0,653
+(baseline) para 0,752 (proposta), e a queda em relação à validação limpa caiu de 29,6 para
+18,5 pontos, ao custo de 1,1 ponto na validação limpa (0,949 → 0,938). O trabalho não tem
+finalidade clínica.</div>
+
+<h2>1. Objetivo e hipótese</h2>
+<p>Imagens de patologia variam em brilho, foco, compressão e ruído conforme o equipamento e o
+protocolo de aquisição. Um classificador que funciona bem nas imagens "limpas" pode falhar
+quando essas condições mudam. Nossa pergunta foi: <b>aplicar um filtro de mediana e normalizar
+a luminosidade antes da extração de características reduz a queda de F1-macro sob
+brilho/contraste, compressão JPEG, desfoque e ruído?</b> A hipótese parte de duas observações:</p>
+<ol>
+<li>O ruído gaussiano cria pixels isolados muito diferentes dos vizinhos. Isso afeta
+diretamente descritores de textura local, como o LBP, e a mediana remove esses pontos.</li>
+<li>Uma mudança global de brilho e contraste é aproximadamente afim na luminosidade
+(L → a·L + b). Padronizar a média e o desvio de L em cada imagem desfaz essa transformação.</li>
+</ol>
+
+<h2>2. Dados e partições</h2>
+<p>Usamos exclusivamente o pacote oficial PathoShift-CRC, um subconjunto do
+NCT-CRC-HE-100K-NONORM [1, 2]. São tiles H&amp;E RGB de 224×224 pixels, em nove classes de tecido
+(Figura 1):</p>
+<ul>
+<li><code>train.csv</code>: 9.000 imagens (1.000 por classe), usadas no treino;</li>
+<li><code>validation.csv</code>: 2.250 imagens (250 por classe), usadas na comparação;</li>
+<li><code>robustness.csv</code>: uma perturbação determinística para cada imagem de
+validação.</li>
+</ul>
+<p>Nenhuma outra imagem do arquivo original foi usada.</p>
+<p><b>Checagens de consistência:</b> não há nenhum identificador nem caminho repetido entre
+treino e validação; os rótulos dos manifestos coincidem com <code>labels.csv</code>; e todas as
+11.250 imagens têm 224×224×3. O nome do arquivo nunca é usado como característica.</p>
+<figure><img src="../projeto/outputs/figuras/uma_por_classe.png" style="width:100%">
+<figcaption><b>Figura 1.</b> Um exemplo de treino de cada classe: tecido adiposo (ADI), fundo
+(BACK), detritos (DEB), linfócitos (LYM), muco (MUC), músculo liso (MUS), mucosa normal (NORM),
+estroma associado ao câncer (STR) e epitélio tumoral (TUM).</figcaption></figure>
+<p><b>Análise inicial.</b> Medimos brilho, saturação, nitidez (variância do Laplaciano) e
+fração de pixels quase brancos de todas as imagens (Figura 2). Três observações guiaram o
+trabalho:</p>
+<ol>
+<li><b>ADI e BACK são quase brancas</b> (brilho de ~235–240 e saturação perto de 0). O que as
+separa é a textura: BACK é lisa e ADI tem membranas. Portanto, <b>o brilho absoluto é uma
+pista forte</b>, e normalizá-lo tem um custo potencial. A ablação C (Seção 4) mede esse
+custo.</li>
+<li><b>LYM é a classe mais escura e saturada</b>, por causa da alta densidade de núcleos.</li>
+<li><b>DEB, MUS, NORM, STR e TUM têm cores semelhantes</b> e grande variação de coloração
+dentro de cada classe (o dataset é <i>NONORM</i>, sem normalização de coloração). Por isso a
+separação delas depende da textura.</li>
+</ol>
+<figure><img src="../projeto/outputs/eda/cor_e_qualidade_por_classe.png" style="width:78%">
+<figcaption><b>Figura 2.</b> Brilho, saturação, nitidez e fração de pixels quase brancos por
+classe, nas 11.250 imagens (sem outliers).</figcaption></figure>
+
+<h2>3. Pré-processamento proposto</h2>
+<p><b>Filtro de mediana 3×3</b>, aplicado em cada canal RGB. Cada pixel é substituído pela
+mediana dos 9 pixels da vizinhança. Diferente do filtro de média, a mediana descarta valores
+extremos em vez de espalhá-los, o que remove o ruído pontual e borra menos as bordas.</p>
+<p><b>Normalização da luminosidade no espaço LAB.</b> A imagem é convertida para LAB e o canal
+L (0–100) é padronizado:</p>
+<p style="text-align:center"><i>L′ = (L − μ<sub>L</sub>) / σ<sub>L</sub> · 12,9 + 66,1</i></p>
+<p>Aqui μ<sub>L</sub> e σ<sub>L</sub> são a média e o desvio da própria imagem. Os valores 66,1
+e 12,9 são a média de L e o desvio médio de L em 900 imagens de <b>treino</b> (100 por classe).
+Os canais a e b (cromaticidade) não são alterados, então o brilho é corrigido sem mudar o tom
+dos corantes hematoxilina e eosina. Essa padronização é uma versão restrita à luminosidade da
+transferência de estatísticas de Reinhard et al. [3]. Quando a configuração inclui essas
+transformações, elas são aplicadas igualmente ao treino, à validação e à robustez. A Figura 3
+mostra o efeito sobre cada perturbação.</p>
+<figure><img src="../projeto/outputs/figuras/perturbacoes_e_preproc.png" style="width:100%">
+<figcaption><b>Figura 3.</b> Recorte central de uma imagem de TUM sob as quatro perturbações do
+<code>robustness.csv</code> (linha superior) e após a proposta (linha inferior). A mediana remove
+quase todo o ruído. Já no brilho/contraste, os pixels que estouraram em 255 viram um cinza
+uniforme: a informação cortada não pode ser recuperada.</figcaption></figure>
+
+<h2>4. Baseline e proposta</h2>
+<p><b>Características (43 por imagem).</b></p>
+<ul>
+<li>Média e desvio de R, G e B (6).</li>
+<li>Histogramas de H, S e V com 8 faixas cada (24).</li>
+<li>Histograma do LBP <i>uniform</i> com 8 vizinhos e raio 1 em tons de cinza (10) [4]. Cada
+pixel é comparado aos vizinhos e recebe um código (borda, canto, região plana…), e o
+histograma desses códigos descreve a textura.</li>
+<li>Média e desvio da magnitude do gradiente de Sobel e variância do Laplaciano (3), que
+medem bordas e foco.</li>
+</ul>
+<p><b>Classificador.</b> Random Forest [5] com 300 árvores e <code>random_state=42</code>
+(scikit-learn [6]), sem ajuste de hiperparâmetros. A confiança é a maior probabilidade
+estimada, ou seja, a fração de árvores que votaram na classe vencedora. Escolhemos
+características explicáveis e um classificador simples para que <b>a única diferença entre as
+configurações seja o pré-processamento</b>:</p>
+<table>
+<tr><th>Config.</th><th>Mediana 3×3</th><th>Normalização L</th><th>Papel</th></tr>
+<tr><td>A</td><td>–</td><td>–</td><td>baseline</td></tr>
+<tr><td>B</td><td>✔</td><td>–</td><td>ablação</td></tr>
+<tr><td>C</td><td>–</td><td>✔</td><td>ablação</td></tr>
+<tr class="destaque"><td>D</td><td>✔</td><td>✔</td><td>proposta</td></tr>
+</table>
+<p class="legenda-tab"><b>Tabela 1.</b> Configurações comparadas. Todas usam as mesmas 43
+características, a mesma Random Forest e a mesma seed.</p>
+<p><b>Aproveitamento da etapa anterior.</b> Todo o código (leitura dos dados, análise inicial,
+características, classificador, perturbações e avaliação) foi desenvolvido nesta etapa e
+executado sobre os manifestos oficiais atuais.</p>
+
+<h2>5. Protocolo experimental</h2>
+<p><b>Perturbações.</b> O enunciado não fixa as fórmulas das perturbações, então adotamos e
+documentamos as seguintes:</p>
+<ul>
+<li><b>brilho/contraste:</b> <i>y = (x − 0,5)·c + 0,5 + b</i>, com x ∈ [0, 1] e corte em [0, 1];</li>
+<li><b>JPEG:</b> compressão com o Pillow, na qualidade indicada;</li>
+<li><b>desfoque:</b> filtro gaussiano por canal;</li>
+<li><b>ruído:</b> ruído N(0, σ) gerado com <code>numpy.random.default_rng(seed)</code> e somado
+na escala 0–255.</li>
+</ul>
+<p>O <code>robustness.csv</code> usa brilho 0,15 com contraste 1,20, JPEG qualidade 35,
+desfoque σ = 1,2 e ruído σ = 12. São cerca de 560 imagens por tipo.</p>
+<p><b>Validação de estresse.</b> Para escolher a configuração <b>sem olhar o resultado do
+<code>robustness.csv</code></b>, aplicamos às imagens de <i>validação</i> os mesmos quatro tipos
+de perturbação, alternados imagem a imagem, com parâmetros <b>diferentes</b> e seeds próprias
+(1000 + índice): brilho 0,10 com contraste 1,10, JPEG 50, desfoque σ = 1,0 e ruído σ = 8. A
+regra de escolha foi definida antes da avaliação final: <b>maior F1-macro na validação de
+estresse</b>. O treino usa apenas <code>train.csv</code>. O <code>robustness.csv</code> foi
+processado uma única vez por configuração, sem retreino e sem ajuste.</p>
+<p><b>Métricas.</b> As classes são balanceadas, mas a acurácia sozinha pode esconder uma classe
+com desempenho ruim. Por isso a métrica principal é o <b>F1-macro</b> (média simples do F1 de
+cada classe). Reportamos também o F1 por classe e por perturbação, precisão, revocação e
+matriz de confusão. Todos os CSVs passaram no avaliador oficial
+<code>evaluate_pathoshift_crc.mjs</code>, e o F1-macro calculado por ele coincide com o nosso.</p>
+
+<h2>6. Resultados</h2>
+<table>
+<tr><th>Config.</th><th>Validação limpa</th><th>Estresse (escolha)</th><th>Robustez (final)</th><th>Queda val. → rob.</th></tr>
+<tr><td>A: baseline</td><td><b>0,949</b></td><td>0,730</td><td>0,653</td><td>0,296</td></tr>
+<tr><td>B: só mediana</td><td>0,939</td><td>0,760</td><td>0,685</td><td>0,255</td></tr>
+<tr><td>C: só normalização L</td><td>0,944</td><td>0,772</td><td>0,681</td><td>0,263</td></tr>
+<tr class="destaque"><td>D: proposta</td><td>0,938</td><td>0,821</td><td>0,752</td><td>0,185</td></tr>
+</table>
+<p class="legenda-tab"><b>Tabela 2.</b> F1-macro por configuração. A configuração D foi escolhida
+pela coluna "Estresse", antes da avaliação final.</p>
+<table>
+<tr><th>Config.</th><th>Brilho/contraste</th><th>JPEG</th><th>Desfoque</th><th>Ruído</th></tr>
+<tr><td>A: baseline</td><td>0,571</td><td>0,879</td><td>0,506</td><td>0,568</td></tr>
+<tr><td>B: só mediana</td><td>0,539</td><td>0,844</td><td>0,566</td><td>0,735</td></tr>
+<tr><td>C: só normalização L</td><td>0,626</td><td>0,869</td><td>0,622</td><td>0,549</td></tr>
+<tr class="destaque"><td>D: proposta</td><td>0,637</td><td>0,888</td><td>0,697</td><td>0,772</td></tr>
+</table>
+<p class="legenda-tab"><b>Tabela 3.</b> F1-macro no <code>robustness.csv</code>, separado por tipo
+de perturbação.</p>
+<figure><img src="../projeto/outputs/figuras/comparacao_robustez.png" style="width:88%">
+<figcaption><b>Figura 4.</b> F1-macro na validação limpa e no <code>robustness.csv</code>,
+no total e por perturbação.</figcaption></figure>
+<p><b>Interpretação.</b></p>
+<ul>
+<li><b>Os dois componentes atuam sobre problemas diferentes e se complementam.</b> A mediana
+recupera principalmente o ruído (0,568 → 0,735). A normalização de L recupera o
+brilho/contraste (0,571 → 0,626) e, de forma não prevista, também o desfoque
+(0,506 → 0,622). Nossa explicação é que o desfoque reduz o desvio de L e a padronização o
+restaura, devolvendo às características de bordas uma escala parecida com a do treino.</li>
+<li><b>A proposta D é a melhor nas quatro perturbações.</b></li>
+<li><b>A escolha feita na validação de estresse se confirmou na avaliação final:</b> a ordem
+das configurações praticamente se repete, e só B e C trocam de posição, por 0,004.</li>
+<li><b>O custo é de 1,1 ponto na validação limpa</b> (0,949 → 0,938), coerente com a análise
+inicial: a normalização elimina o brilho absoluto, que era uma pista discriminativa.</li>
+<li><b>No JPEG o ganho é pequeno</b> (0,879 → 0,888), porque a compressão com qualidade 35
+quase não afetava o baseline.</li>
+</ul>
+
+<h2>7. Análise de erros</h2>
+<div class="lado">
+<div style="flex:0 0 46%"><img src="../projeto/outputs/D/matriz_confusao_robustez.png" style="width:100%">
+<p class="legenda-tab" style="text-align:justify"><b>Figura 5.</b> Matriz de confusão da proposta (D)
+no <code>robustness.csv</code>.</p></div>
+<div>
+<p>A proposta erra 560 das 2.250 imagens (24,9%). A taxa de erro por perturbação é
+35,7% em brilho/contraste, 30,8% em desfoque, 21,9% em ruído e 11,2% em JPEG. Em relação ao
+baseline, ela corrige 314 imagens e passa a errar 94 que o baseline acertava. Três padrões
+concentram os erros:</p>
+<ol>
+<li><b>ADI → BACK (51 casos, 44 com brilho/contraste).</b> As membranas finas e claras da
+gordura estouram para o branco, e a imagem fica parecida com o vidro vazio (Figura 6, primeiro
+erro). Como o corte em 255 destrói a informação, nenhum pré-processamento posterior pode
+corrigir esse erro.</li>
+<li><b>MUC como "classe-sumidouro"</b> (precisão de 0,50). NORM, STR, TUM e MUS são
+frequentemente previstos como MUC, sobretudo com desfoque. O borramento deixa o tecido liso
+e claro, que são justamente as características do muco.</li>
+<li><b>NORM → TUM (28 casos, 22 com ruído).</b> As duas classes são epitélios com muitos
+núcleos, e o ruído residual perturba a textura fina que as separa.</li>
+</ol>
+</div></div>
+<p><b>Confiança.</b> A confiança média é 0,66 nos acertos e 0,44 nos erros. Entre as imagens com
+confiança ≥ 0,8 (22,5% do total), a acurácia é de 96,8%; com confiança ≥ 0,5 (63,1%), é de
+88,9%. A confiança é informativa e permitiria, por exemplo, encaminhar casos incertos para
+revisão. Não fizemos uma calibração formal.</p>
+<figure><img src="../projeto/outputs/figuras/exemplos_acertos_erros.png" style="width:100%">
+<figcaption><b>Figura 6.</b> Proposta no <code>robustness.csv</code>. Linha de cima: um acerto
+por classe. Linha de baixo: um exemplo de cada uma das nove confusões mais frequentes. As
+imagens aparecem como entraram no pipeline, já perturbadas e antes do pré-processamento.</figcaption></figure>
+
+<h2>8. Limitações</h2>
+<ul>
+<li><b>Sem divisão por paciente.</b> O dataset de origem não identifica o paciente de cada
+tile, então tiles de um mesmo paciente podem estar no treino e na validação. Os números
+tendem a ser otimistas e <b>não equivalem a validação clínica</b>.</li>
+<li><b>Uma única origem.</b> Não testamos mudança real de laboratório, scanner ou protocolo de
+coloração. As perturbações são sintéticas.</li>
+<li><b>Fórmula de brilho/contraste.</b> Ela foi escolhida por nós; uma fórmula diferente
+alteraria os números dessa perturbação.</li>
+<li><b>Limites da proposta.</b>
+  <ul>
+  <li>O corte em 255 é irrecuperável.</li>
+  <li>O desfoque continua sendo a perturbação mais danosa (F1 de 0,697).</li>
+  <li>A normalização sacrifica a pista de brilho absoluto.</li>
+  </ul></li>
+<li><b>Uso.</b> Este trabalho não produz uma ferramenta médica, laudo ou recomendação clínica,
+e não faz alegações de segurança ou eficácia clínica.</li>
+</ul>
+
+<h2>9. AI-Assisted Engineering</h2>
+<p><b>Ferramentas usadas.</b> Usamos o assistente de programação Claude Code (Anthropic) para
+escrever e depurar os scripts, organizar a documentação e redigir uma primeira versão deste
+relatório, que foi revisada pelo grupo. Nenhum modelo pré-treinado, dado externo ou serviço
+remoto de inferência foi usado. Todo o treino e toda a predição foram executados localmente, em
+CPU, e nenhuma imagem foi enviada a serviços externos.</p>
+<p><b>Como verificamos os resultados.</b></p>
+<ul>
+<li>Todos os CSVs passam no avaliador oficial, e o F1-macro dele é comparado automaticamente
+com o nosso.</li>
+<li>Uma reexecução completa do zero, limitada a 4 núcleos, produziu predições idênticas byte a
+byte.</li>
+<li>Inspecionamos visualmente as perturbações, o pré-processamento e os erros.</li>
+<li>Conferimos que a ordem das configurações na robustez é coerente com a da validação de
+estresse.</li>
+</ul>
+<p>O grupo revisou o código e é responsável por todas as escolhas e resultados.</p>
+<p><b>Contribuições.</b></p>
+<ul>
+<li>Pedro Rangel: dados, análise inicial e protocolo.</li>
+<li>Thiago Alves: características, classificador e métricas.</li>
+<li>Luiz Azeredo: perturbações e pré-processamento.</li>
+<li>João Carneiro: robustez, resultados e análise de erros.</li>
+</ul>
+
+<div class="quebra"></div>
+<h2>Referências</h2>
+<div class="refs">
+<p>[1] Kather, J. N.; Halama, N.; Marx, A. <i>100,000 histological images of human colorectal cancer
+and healthy tissue</i>. Zenodo, 2018. https://doi.org/10.5281/zenodo.1214456</p>
+<p>[2] Kather, J. N. et al. Predicting survival from colorectal cancer histology slides using deep
+learning: a retrospective multicenter study. <i>PLOS Medicine</i>, 16(1): e1002730, 2019.</p>
+<p>[3] Reinhard, E.; Ashikhmin, M.; Gooch, B.; Shirley, P. Color transfer between images.
+<i>IEEE Computer Graphics and Applications</i>, 21(5): 34–41, 2001.</p>
+<p>[4] Ojala, T.; Pietikäinen, M.; Mäenpää, T. Multiresolution gray-scale and rotation invariant
+texture classification with local binary patterns. <i>IEEE TPAMI</i>, 24(7): 971–987, 2002.</p>
+<p>[5] Breiman, L. Random forests. <i>Machine Learning</i>, 45(1): 5–32, 2001.</p>
+<p>[6] Pedregosa, F. et al. Scikit-learn: machine learning in Python. <i>JMLR</i>, 12: 2825–2830, 2011.</p>
+<p>[7] van der Walt, S. et al. scikit-image: image processing in Python. <i>PeerJ</i>, 2: e453, 2014.</p>
+</div>
+
+<h2>Apêndice técnico</h2>
+<div class="apendice">
+<h3>A. Reprodução</h3>
+<p>Com o pacote oficial ao lado da pasta <code>projeto/</code>, execute
+<code>pip install -r requirements.txt</code> e depois <code>python reproduzir.py</code>.
+Instruções completas estão no <code>README.md</code>. Ambiente usado:</p>
+<ul>
+<li>Windows 11; CPU AMD Ryzen 7 5700X (8 núcleos/16 threads); 16 GB de RAM;</li>
+<li>a GPU disponível <b>não foi usada</b>;</li>
+<li>Python 3.12.10, numpy 2.5.5, pandas 3.1.2, Pillow 13.0.0, scikit-learn 1.9.1,
+scikit-image 0.26.0, matplotlib 3.11.2 e Node 24 (só para o avaliador).</li>
+</ul>
+<p><b>Tempos com 4 núcleos.</b> A execução completa leva cerca de 10 min. O treino da Random
+Forest leva cerca de 1 s por configuração, e a inferência da proposta no
+<code>robustness.csv</code> (perturbação, pré-processamento, características e predição) leva
+25 s.</p>
+<p><b>Seeds.</b> Random Forest 42; amostras e referência de L 42; perturbações do
+<code>robustness.csv</code> com a seed de cada linha; validação de estresse 1000 + índice.</p>
+
+<h3>B. F1 por classe</h3>
+<table>
+<tr><th>Classe</th><th>A · validação</th><th>D · validação</th><th>A · robustez</th><th>D · robustez</th></tr>
+<tr><td>ADI</td><td>0,988</td><td>0,984</td><td>0,702</td><td>0,806</td></tr>
+<tr><td>BACK</td><td>0,998</td><td>0,994</td><td>0,817</td><td>0,899</td></tr>
+<tr><td>DEB</td><td>0,946</td><td>0,927</td><td>0,637</td><td>0,781</td></tr>
+<tr><td>LYM</td><td>0,996</td><td>0,986</td><td>0,883</td><td>0,965</td></tr>
+<tr><td>MUC</td><td>0,947</td><td>0,944</td><td>0,511</td><td>0,592</td></tr>
+<tr><td>MUS</td><td>0,934</td><td>0,917</td><td>0,668</td><td>0,721</td></tr>
+<tr><td>NORM</td><td>0,922</td><td>0,905</td><td>0,522</td><td>0,649</td></tr>
+<tr><td>STR</td><td>0,882</td><td>0,887</td><td>0,528</td><td>0,664</td></tr>
+<tr><td>TUM</td><td>0,924</td><td>0,895</td><td>0,611</td><td>0,696</td></tr>
+<tr class="destaque"><td>F1-macro</td><td>0,949</td><td>0,938</td><td>0,653</td><td>0,752</td></tr>
+<tr><td>Acurácia</td><td>0,948</td><td>0,937</td><td>0,653</td><td>0,751</td></tr>
+</table>
+
+<h3>C. Validação de estresse por perturbação (base da escolha)</h3>
+<table>
+<tr><th>Config.</th><th>Brilho/contraste</th><th>JPEG</th><th>Desfoque</th><th>Ruído</th><th>Total</th></tr>
+<tr><td>A</td><td>0,707</td><td>0,913</td><td>0,559</td><td>0,659</td><td>0,730</td></tr>
+<tr><td>B</td><td>0,675</td><td>0,886</td><td>0,618</td><td>0,824</td><td>0,760</td></tr>
+<tr><td>C</td><td>0,774</td><td>0,908</td><td>0,674</td><td>0,695</td><td>0,772</td></tr>
+<tr class="destaque"><td>D</td><td>0,785</td><td>0,890</td><td>0,728</td><td>0,876</td><td>0,821</td></tr>
+</table>
+
+<h3>D. Matriz de confusão do baseline na validação limpa</h3>
+<figure><img src="../projeto/outputs/A/matriz_confusao_validacao.png" style="width:52%">
+<figcaption style="text-align:center">Já na validação limpa, as confusões se concentram em
+MUS → STR, NORM → TUM e STR → DEB: classes de cor parecida, separadas apenas pela textura.</figcaption></figure>
+</div>
+
+</body>
+</html>
