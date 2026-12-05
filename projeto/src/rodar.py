@@ -20,7 +20,6 @@ Saídas em outputs/<config>/
 """
 import argparse
 import json
-import os
 import shutil
 import subprocess
 import time
@@ -30,7 +29,7 @@ import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from joblib import Parallel, delayed
+from joblib import Parallel, cpu_count, delayed
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import (ConfusionMatrixDisplay, accuracy_score, classification_report,
                              f1_score)
@@ -167,14 +166,24 @@ def main():
 
     # --- Avaliação final de robustez: uma passada, sem retreino nem ajuste ---------
     print(f"[{config}] robustez (robustness.csv)...")
+    # Se as características vierem do cache, o tempo medido seria só a leitura do .npy,
+    # então mantemos o último tempo real registrado em vez de gravar um valor enganoso.
+    usou_cache = (PASTA_SAIDAS / "cache" / f"{config}_robustness.npy").exists()
     inicio = time.time()
     X_rob = caracteristicas(robustez["source_image_path"], config, "robustness",
                             list(zip(robustez["perturbation"], robustez["parameters"],
                                      robustez["seed"])))
     arq_rob = pasta / "predictions_robustness.csv"
     pred_rob = salvar_predicoes(modelo, X_rob, robustez["image_id"], arq_rob)
-    metricas["tempo_inferencia_robustez_s"] = round(time.time() - inicio, 1)
-    metricas["nucleos_cpu"] = os.cpu_count()
+    tempo_anterior = {}
+    if usou_cache and (pasta / "metricas.json").exists():
+        tempo_anterior = json.loads((pasta / "metricas.json").read_text(encoding="utf-8"))
+    if usou_cache and "tempo_inferencia_robustez_s" in tempo_anterior:
+        metricas["tempo_inferencia_robustez_s"] = tempo_anterior["tempo_inferencia_robustez_s"]
+        metricas["nucleos_cpu"] = tempo_anterior.get("nucleos_cpu")
+    else:
+        metricas["tempo_inferencia_robustez_s"] = round(time.time() - inicio, 1)
+        metricas["nucleos_cpu"] = cpu_count()   # núcleos que o joblib realmente usou
     metricas["robustez"] = avaliar(robustez["label"], pred_rob, pasta, "robustez",
                                    tipos=robustez["perturbation"])
     metricas["queda_f1_validacao_para_robustez"] = round(

@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Guia de estudo: PathoShift-CRC (uso interno do grupo)</title>
+<style>
+  @page { size: A4; margin: 15mm 16mm 15mm 16mm; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", "Calibri", Arial, sans-serif; font-size: 10.2pt; line-height: 1.45;
+         color: #1d1b22; margin: 0; }
+  h1 { font-size: 22pt; margin: 0 0 6pt; color: #22172E; }
+  h2 { font-size: 15pt; margin: 0 0 8pt; color: #22172E; border-bottom: 2px solid #A8325F; padding-bottom: 3pt; }
+  h3 { font-size: 12pt; margin: 12pt 0 4pt; color: #A8325F; break-after: avoid; }
+  h4 { font-size: 10.6pt; margin: 9pt 0 3pt; break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt; padding-left: 18pt; }
+  li { margin-bottom: 2pt; }
+  .parte { break-before: page; }
+  .capa { height: 245mm; display: flex; flex-direction: column; justify-content: center; }
+  .capa .tag { display: inline-block; background: #A8325F; color: #fff; padding: 3pt 9pt; border-radius: 3pt;
+               font-size: 9.5pt; font-weight: bold; letter-spacing: 0.5pt; margin-bottom: 14pt; }
+  .capa p { font-size: 11.5pt; }
+  .caixa { border-left: 4px solid #A8325F; background: #F6EEF2; padding: 6pt 10pt; margin: 6pt 0 9pt; break-inside: avoid; }
+  .caixa.azul { border-left-color: #2E5C8A; background: #EDF2F8; }
+  .caixa.verde { border-left-color: #2E7D5B; background: #EAF5EF; }
+  .caixa p:last-child, .caixa ul:last-child { margin-bottom: 0; }
+  .rotulo { font-weight: bold; font-size: 8.8pt; text-transform: uppercase; letter-spacing: 0.6pt; color: #A8325F; display: block; margin-bottom: 2pt; }
+  .azul .rotulo { color: #2E5C8A; } .verde .rotulo { color: #2E7D5B; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 8.4pt; line-height: 1.35;
+        background: #22172E; color: #F3ECF1; padding: 7pt 9pt; border-radius: 4pt; margin: 4pt 0 8pt;
+        white-space: pre-wrap; break-inside: avoid; }
+  code { font-family: Consolas, monospace; font-size: 8.9pt; background: #F1EAEE; padding: 0 2pt; border-radius: 2pt; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 4pt 0 9pt; font-size: 9pt; width: 100%; break-inside: avoid; }
+  th, td { padding: 3pt 6pt; border: 1px solid #D9CED6; text-align: left; vertical-align: top; }
+  th { background: #22172E; color: #F3ECF1; }
+  tr.dest td { background: #FBF0D9; font-weight: bold; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  figure { margin: 6pt 0 10pt; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; border: 1px solid #E3DAE0; }
+  figcaption { font-size: 8.8pt; color: #4A4257; margin-top: 3pt; }
+  .slide { border: 1px solid #D9CED6; border-radius: 5pt; padding: 8pt 11pt; margin: 0 0 11pt; break-inside: avoid; }
+  .slide h4 { margin-top: 0; font-size: 11.5pt; }
+  .slide .quem { float: right; background: #22172E; color: #F3ECF1; font-size: 8.5pt; padding: 1pt 7pt; border-radius: 9pt; }
+  .qa p { margin-bottom: 3pt; }
+  .qa .q { font-weight: bold; margin-top: 6pt; }
+  .qa .a { padding-left: 10pt; border-left: 2px solid #D9CED6; }
+  .sumario li { margin-bottom: 3pt; }
+  .duas { display: flex; gap: 12pt; } .duas > div { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- ============================== CAPA ============================== -->
+<div class="capa">
+<span class="tag">USO INTERNO DO GRUPO · NÃO ENTREGAR</span>
+<h1>Guia de estudo<br>PathoShift-CRC</h1>
+<p style="font-size:13pt;color:#4A4257;margin-bottom:18pt">Cada etapa, cada saída do programa e cada slide, explicados em detalhe, para a defesa de 8 de dezembro de 2026.</p>
+<p><b>Pedro Rangel · Thiago Alves · Luiz Azeredo · João Carneiro</b></p>
+<div class="caixa" style="margin-top:18pt">
+<span class="rotulo">Como usar este guia</span>
+<ul>
+<li><b>Parte 1:</b> o trabalho inteiro em uma página. Todos leem.</li>
+<li><b>Parte 2:</b> os conceitos de processamento de imagens e de métricas, com exemplos numéricos feitos à mão.</li>
+<li><b>Parte 3:</b> o que cada script imprime e cada arquivo que ele gera, linha por linha.</li>
+<li><b>Parte 4:</b> cada slide, com o que mostra, de onde vem cada número, o que falar e as perguntas prováveis.</li>
+<li><b>Parte 5:</b> banco de perguntas da defesa, incluindo as difíceis, e um checklist por pessoa.</li>
+</ul>
+<p>Na defesa, <b>cada um responde individualmente</b>. Domine a sua parte e saiba a Parte 1 de cor.</p>
+</div>
+<div class="caixa azul">
+<span class="rotulo">Quem apresenta e estuda o quê</span>
+<p>Pedro (slides 1–3): dados e pergunta · Thiago (4–5): baseline · Luiz (6–8): perturbações, proposta e protocolo · João (9–11): resultados, erros e conclusão.</p>
+</div>
+</div>
+
+<!-- ============================== SUMÁRIO ============================== -->
+<div class="parte">
+<h2>Sumário</h2>
+<ol class="sumario">
+<li><b>O trabalho em uma página</b></li>
+<li><b>Conceitos com exemplos</b>: imagem digital · RGB, HSV e LAB · histograma · filtro de mediana · filtro gaussiano · LBP · Sobel e Laplaciano · Random Forest · confiança · precisão, revocação, F1 e F1-macro · matriz de confusão · ablação · vazamento · seed e determinismo</li>
+<li><b>A saída, etapa por etapa</b>: o que aparece no terminal · <code>eda.py</code> · <code>rodar.py</code> · <code>figuras.py</code> · o cache</li>
+<li><b>Slide a slide</b> (11 slides)</li>
+<li><b>Banco de perguntas da defesa</b> e checklist por pessoa</li>
+</ol>
+
+<h3>Mapa dos arquivos</h3>
+<table>
+<tr><th style="width:34%">Arquivo</th><th>Para que serve</th></tr>
+<tr><td><code>projeto/reproduzir.py</code></td><td>roda tudo em ordem, com um comando só</td></tr>
+<tr><td><code>projeto/src/dados.py</code></td><td>lê os manifestos (CSVs oficiais) e abre as imagens</td></tr>
+<tr><td><code>projeto/src/eda.py</code></td><td>análise inicial: contagens, checagens de vazamento, cor e qualidade</td></tr>
+<tr><td><code>projeto/src/features.py</code></td><td>transforma cada imagem em 43 números</td></tr>
+<tr><td><code>projeto/src/perturbacoes.py</code></td><td>as 4 perturbações (brilho/contraste, JPEG, desfoque, ruído) e a validação de estresse</td></tr>
+<tr><td><code>projeto/src/preproc.py</code></td><td>a proposta: filtro de mediana e normalização de L</td></tr>
+<tr><td><code>projeto/src/rodar.py</code></td><td>treina, prediz, mede e gera os CSVs de uma configuração (A, B, C ou D)</td></tr>
+<tr><td><code>projeto/src/figuras.py</code></td><td>tabelas comparativas, figuras e análise de erros</td></tr>
+<tr><td><code>projeto/outputs/</code></td><td>tudo que os scripts geram (Parte 3 explica cada arquivo)</td></tr>
+</table>
+</div>
+
+<!-- ============================== PARTE 1 ============================== -->
+<div class="parte">
+<h2>Parte 1 · O trabalho em uma página</h2>
+
+<div class="caixa">
+<span class="rotulo">A pergunta</span>
+<p>Aplicar um <b>filtro de mediana</b> e <b>normalizar a luminosidade</b> antes de extrair as características reduz a queda de <b>F1-macro</b> do classificador sob brilho/contraste, compressão JPEG, desfoque e ruído?</p>
+</div>
+
+<h3>O pipeline</h3>
+<pre>imagem TIFF 224×224 RGB
+   │
+   ├─ [só no teste de robustez]  aplica a perturbação do robustness.csv
+   ├─ [configs B e D]            filtro de mediana 3×3
+   ├─ [configs C e D]            normalização do canal L (espaço LAB)
+   │
+   ├─ 43 características: cor RGB (6) + histograma HSV (24) + textura LBP (10) + bordas (3)
+   │
+   └─ Random Forest (300 árvores, seed 42)  →  classe prevista + confiança</pre>
+
+<h3>As quatro configurações</h3>
+<table>
+<tr><th>Config.</th><th>Mediana</th><th>Normalização L</th><th>Papel</th></tr>
+<tr><td>A</td><td>não</td><td>não</td><td>baseline (referência)</td></tr>
+<tr><td>B</td><td>sim</td><td>não</td><td>ablação: quanto a mediana ajuda sozinha</td></tr>
+<tr><td>C</td><td>não</td><td>sim</td><td>ablação: quanto a normalização ajuda sozinha</td></tr>
+<tr class="dest"><td>D</td><td>sim</td><td>sim</td><td>proposta</td></tr>
+</table>
+<p>A ideia central: <b>características e classificador nunca mudam</b>. Só muda o pré-processamento da imagem, então qualquer diferença nos resultados vem do processamento de imagens.</p>
+
+<h3>Os números que todos precisam saber de cor</h3>
+<table>
+<tr><th>O quê</th><th>Valor</th></tr>
+<tr><td>Baseline (A) na validação limpa</td><td class="n">F1-macro 0,949</td></tr>
+<tr><td>Baseline (A) no robustness.csv</td><td class="n">0,653 (queda de 29,6 pontos)</td></tr>
+<tr class="dest"><td>Proposta (D) no robustness.csv</td><td class="n">0,752 (queda de 18,5 pontos)</td></tr>
+<tr><td>Custo da proposta na validação limpa</td><td class="n">0,949 → 0,938 (−1,1 ponto)</td></tr>
+<tr><td>Validação de estresse (usada para escolher)</td><td class="n">A 0,730 · B 0,760 · C 0,772 · D 0,821</td></tr>
+<tr><td>Erros da proposta no robustness.csv</td><td class="n">560 de 2.250 (24,9%)</td></tr>
+<tr><td>Consertadas e pioradas em relação ao baseline</td><td class="n">314 e 94</td></tr>
+<tr><td>Tempo total do zero com 4 núcleos</td><td class="n">≈ 10 min (inferência D: 25,8 s)</td></tr>
+</table>
+
+<h3>As três frases da conclusão</h3>
+<ol>
+<li><b>A mediana conserta o ruído, e a normalização de L conserta o brilho e, sem termos previsto, também o desfoque.</b> Juntas, são a melhor configuração nas 4 perturbações.</li>
+<li><b>A escolha foi feita sem olhar o robustness.csv</b>, numa validação de estresse nossa, e a avaliação final confirmou a mesma ordem.</li>
+<li><b>Há limites.</b> Pixel que estourou em 255 não volta, o desfoque continua sendo o pior caso e não há divisão por paciente, então não vale como validação clínica.</li>
+</ol>
+</div>
+
+<!-- ============================== PARTE 2 ============================== -->
+<div class="parte">
+<h2>Parte 2 · Conceitos, com exemplos</h2>
+
+<h3>2.1 Imagem digital</h3>
+<p>Cada imagem é uma matriz de <b>224 × 224 pixels × 3 canais</b> (R, G e B). Cada valor é um inteiro de 0 (nada daquela cor) a 255 (máximo), o tipo <code>uint8</code>. Em Python ela é um array <code>(224, 224, 3)</code>. Branco é (255, 255, 255) e preto é (0, 0, 0). Para calcular, dividimos por 255 e trabalhamos na escala 0–1.</p>
+
+<h3>2.2 Espaços de cor: RGB, HSV e LAB</h3>
+<table>
+<tr><th style="width:12%">Espaço</th><th>Canais</th><th>Por que usamos</th></tr>
+<tr><td>RGB</td><td>vermelho, verde, azul</td><td>formato original da imagem; média e desvio de cada canal descrevem a cor geral</td></tr>
+<tr><td>HSV</td><td><b>H</b> = tom (que cor), <b>S</b> = saturação (quão "pura"; 0 = cinza), <b>V</b> = valor (brilho)</td><td>separa "qual cor" de "quão forte" e "quão clara"; o rosa da eosina e o roxo da hematoxilina ficam em faixas diferentes de H</td></tr>
+<tr><td>LAB</td><td><b>L</b> = luminosidade (0 preto, 100 branco), <b>a</b> = verde↔vermelho, <b>b</b> = azul↔amarelo</td><td>separa <b>luminosidade</b> de <b>cor</b>; podemos mexer no brilho (L) sem alterar o tom dos corantes (a, b)</td></tr>
+</table>
+
+<h3>2.3 Histograma</h3>
+<p>É uma contagem de quantos pixels caem em cada faixa de valores. No HSV usamos 8 faixas por canal. Exemplo: se 30% dos pixels têm tom entre 0,875 e 1,0 (rosa), essa faixa vale 0,30. As faixas de um canal sempre somam 1. O histograma diz <i>quais</i> valores aparecem, mas não <i>onde</i> eles estão na imagem.</p>
+
+<h3>2.4 Filtro de mediana 3×3 (proposta)</h3>
+<p>Para cada pixel, pegamos ele e os 8 vizinhos, ordenamos os 9 valores e ficamos com o do meio.</p>
+<div class="caixa verde"><span class="rotulo">Exemplo à mão</span>
+<p>Vizinhança com um pixel de ruído (250): <code>52 55 61 / 59 <b>250</b> 58 / 60 57 56</code></p>
+<p>Ordenando: 52, 55, 56, 57, <b>58</b>, 59, 60, 61, 250 → <b>mediana = 58</b>. A média seria 78,7.</p>
+<p>A mediana <b>descarta</b> o valor extremo, enquanto a média o <b>espalha</b> pelos vizinhos. Por isso a mediana remove ruído pontual e borra menos as bordas. Aplicamos em cada canal separadamente (<code>size=(3,3,1)</code>).</p></div>
+
+<h3>2.5 Filtro gaussiano (perturbação de desfoque)</h3>
+<p>É uma média ponderada da vizinhança, com pesos dados por uma curva em sino de desvio σ. Quanto maior o σ, mais borrado. No robustness.csv σ = 1,2. O filtro gaussiano é a <b>perturbação</b>, não a nossa proposta.</p>
+
+<h3>2.6 LBP: Local Binary Pattern (textura)</h3>
+<p>Comparamos cada pixel com os 8 vizinhos em volta: vizinho ≥ centro vira 1, menor vira 0. A volta completa forma um padrão de 8 bits.</p>
+<div class="caixa verde"><span class="rotulo">Exemplo à mão (versão simplificada)</span>
+<p>Centro 100, vizinhos <code>120 130 90 / 125 [100] 80 / 110 95 85</code>.</p>
+<p>Em volta: 120→1, 130→1, 90→0, 80→0, 85→0, 95→0, 110→1, 125→1. Os quatro 1s estão juntos, com só 2 trocas entre 0 e 1: é um padrão <b>"uniforme"</b>, código = número de 1s = <b>4</b>. Isso indica uma <b>borda</b>: um lado claro e o outro escuro.</p>
+<p>No modo <code>uniform</code>, os padrões com até 2 trocas recebem os códigos 0 a 8 (0 = ponto claro isolado; 8 = região plana ou ponto escuro). Os irregulares vão todos para o código 9. São <b>10 códigos</b>, e o histograma deles é a característica de textura.</p>
+<p><i>Detalhe técnico:</i> a biblioteca amostra os vizinhos num círculo de raio 1 e interpola os diagonais, então os números exatos podem diferir do exemplo, mas a ideia é a mesma.</p></div>
+<p><b>Por que o ruído atrapalha o LBP:</b> o ruído muda pixels isolados, e cada comparação centro × vizinho pode virar. Uma região lisa passa a parecer texturizada, e o histograma muda. <b>Por que o desfoque atrapalha:</b> ele apaga as bordas finas, os códigos de borda viram "região plana", e o tecido parece liso.</p>
+
+<h3>2.7 Sobel e Laplaciano (bordas e foco)</h3>
+<ul>
+<li><b>Sobel:</b> mede a variação de intensidade na horizontal e na vertical. A magnitude <code>√(gx² + gy²)</code> é alta nas bordas. Usamos a média e o desvio dela.</li>
+<li><b>Laplaciano:</b> segunda derivada. A <b>variância do Laplaciano</b> é uma medida clássica de foco: imagem nítida dá valor alto, imagem borrada dá valor baixo. Na análise inicial, BACK tem nitidez ~13 e TUM ~1.169. O ruído <b>aumenta</b> artificialmente esse valor, e o desfoque o <b>diminui</b>.</li>
+</ul>
+
+<h3>2.8 Normalização de L (proposta)</h3>
+<p><code>L′ = (L − média_da_imagem) ÷ desvio_da_imagem × 12,9 + 66,1</code>. Os valores 66,1 e 12,9 são a média de L e o desvio médio de L em 900 imagens de treino (100 por classe).</p>
+<div class="caixa verde"><span class="rotulo">Exemplo: por que ela desfaz brilho e contraste</span>
+<p>Imagem original: média de L = 60, desvio = 10. Um pixel com L = 70 está "1 desvio acima da média" (z = 1) e vira <b>66,1 + 12,9 = 79,0</b>.</p>
+<p>Aplicando "brilho + contraste" do tipo L → 1,2·L + 3, a imagem passa a ter média 75 e desvio 12, e aquele pixel vira 87. Como (87 − 75) ÷ 12 = 1, ele continua com z = 1 e também vira <b>79,0</b>. <b>Mesmo resultado: a perturbação foi desfeita.</b></p>
+<p>O problema é quando o pixel estoura em 255: aí a transformação deixa de ser "a·L + b" e a informação se perde.</p></div>
+
+<h3>2.9 A fórmula de brilho/contraste que adotamos</h3>
+<p><code>y = (x − 0,5) · contraste + 0,5 + brilho</code>, com x na escala 0–1 e corte em [0, 1]. Com brilho 0,15 e contraste 1,20:</p>
+<table style="width:60%">
+<tr><th>Pixel original</th><th>Depois da perturbação</th></tr>
+<tr><td class="n">100</td><td class="n">133</td></tr>
+<tr><td class="n">200</td><td class="n">253</td></tr>
+<tr><td class="n">230</td><td class="n"><b>255 (estourou: cortado)</b></td></tr>
+</table>
+<p>Qualquer pixel acima de ~212 vira 255. Por isso ADI, que é quase toda branca com membranas claras, perde as membranas e passa a parecer BACK.</p>
+
+<h3>2.10 Random Forest e confiança</h3>
+<p>São 300 árvores de decisão. Cada uma é treinada com uma amostra sorteada das 9.000 imagens e, em cada divisão, olha um subconjunto sorteado das 43 características. Para classificar, cada árvore vota numa classe e vence a mais votada. A <b>confiança</b> é a fração de votos da vencedora: se 235 das 300 árvores votam BACK, a confiança é 235/300 ≈ 0,78.</p>
+<p><b>Por que Random Forest:</b> não precisa normalizar as características, treina em ~1 s, não exige ajuste (usamos os padrões do scikit-learn) e é estável. <b>Seed 42:</b> fixa os sorteios, então o mesmo código dá exatamente o mesmo modelo.</p>
+</div>
+
+<div class="parte">
+<h3>2.11 Métricas: precisão, revocação, F1 e F1-macro</h3>
+<p>Para uma classe X:</p>
+<ul>
+<li><b>Precisão</b> = das imagens que o modelo <i>disse</i> ser X, quantas eram X. Responde: "quando ele diz X, acerta?"</li>
+<li><b>Revocação (recall)</b> = das imagens que <i>eram</i> X, quantas ele encontrou. Responde: "ele acha os X?"</li>
+<li><b>F1</b> = 2 · P · R ÷ (P + R), a média harmônica. Só é alto se as duas forem altas.</li>
+<li><b>F1-macro</b> = média simples do F1 das 9 classes. Cada classe pesa igual, então uma classe ruim derruba a nota. A acurácia esconderia isso.</li>
+</ul>
+<div class="caixa verde"><span class="rotulo">Exemplo real: MUC na proposta (robustez)</span>
+<p>O modelo previu MUC <b>355</b> vezes (soma da coluna MUC da matriz de confusão), e <b>179</b> estavam certas → precisão = 179/355 = <b>0,504</b>.</p>
+<p>Havia <b>250</b> imagens de MUC, e ele achou 179 → revocação = 179/250 = <b>0,716</b>.</p>
+<p>F1 = 2 · 0,504 · 0,716 ÷ (0,504 + 0,716) = <b>0,592</b>. Leitura: o modelo acha a maioria dos MUC, mas "chuta MUC demais", porque outras classes desfocadas parecem muco.</p></div>
+
+<h3>2.12 Matriz de confusão</h3>
+<p>É uma tabela 9×9: <b>linha = classe real</b> e <b>coluna = classe prevista</b>. A diagonal são os acertos. Fora da diagonal estão os erros: a célula (ADI, BACK) = 51 significa "51 imagens que eram ADI foram classificadas como BACK". A soma de uma linha dá 250, o total de imagens daquela classe. A soma de uma coluna dá quantas vezes o modelo previu aquela classe.</p>
+
+<h3>2.13 Ablação, vazamento, validação de estresse e determinismo</h3>
+<ul>
+<li><b>Ablação:</b> tirar uma parte da proposta para medir quanto ela contribui. B (só mediana) e C (só normalização) são as ablações de D.</li>
+<li><b>Vazamento:</b> quando informação do teste entra no treino ou na escolha do método, e o resultado fica otimista. Evitamos assim: o treino usa só train.csv, as referências de L vêm do treino, a escolha foi feita na validação de estresse e o robustness.csv foi rodado uma vez, sem ajustes.</li>
+<li><b>Validação de estresse:</b> as mesmas 2.250 imagens de validação, com os mesmos 4 tipos de perturbação, mas com parâmetros <b>mais fracos e diferentes</b> (brilho 0,10 com contraste 1,10, JPEG 50, σ 1,0 e ruído 8) e seeds próprias (1000 + índice). Ela não é o robustness.csv, e a validação pode ser usada para escolher método, como o enunciado permite.</li>
+<li><b>Determinismo:</b> rodar duas vezes dá CSVs idênticos byte a byte. Verificamos três vezes: no mesmo PC, do zero com 4 núcleos e a partir do zip extraído.</li>
+</ul>
+</div>
+
+<!-- ============================== PARTE 3 ============================== -->
+<div class="parte">
+<h2>Parte 3 · A saída, etapa por etapa</h2>
+
+<h3>3.0 O que aparece no terminal com <code>python reproduzir.py</code></h3>
+<pre>=== Análise inicial dos dados ===
+Lendo 11250 imagens...
+  2000 imagens   ...   10000 imagens
+Imagens de treino: 9000
+...  (checagens e tabela-resumo, ver 3.1)
+--- Análise inicial dos dados: 47s
+
+=== Configuração A (baseline) ===
+[A] extraindo características...
+  características de train: (9000, 43) em 40s
+  características de validation: (2250, 43) em 9s
+  características de estresse: (2250, 43) em 11s
+[A] treinando Random Forest...
+[A] predizendo...
+[A] robustez (robustness.csv)...
+  características de robustness: (2250, 43) em 11s
+{"config": "A", "tempo_treino_s": 0.9}
+validação F1-macro: 0.9486
+estresse  F1-macro: 0.7299 {...}
+robustez  F1-macro: 0.6531 {...}
+queda validação -> robustez: 0.2955 | inferência robustez: 11.9 s
+--- Configuração A (baseline): 88s
+   (B, C e D repetem o mesmo formato)
+=== Figuras, tabelas e análise de erros ===
+...
+Concluído em 10.1 min.</pre>
+<p>Os tempos variam conforme o PC. Os F1 <b>não</b> variam: são sempre os mesmos.</p>
+
+<h3>3.1 Análise inicial: <code>src/eda.py</code> → <code>outputs/eda/</code></h3>
+<h4><code>checagens.txt</code>: a prova de que não há vazamento</h4>
+<pre>Imagens de treino: 9000
+Imagens de validação: 2250
+Formatos encontrados (altura, largura, canais): [(224, 224, 3)]
+IDs repetidos entre treino e validação: 0
+Caminhos repetidos entre treino e validação: 0
+Rótulos dos manifestos batem com labels.csv: True
+Imagens quase totalmente brancas (frac_fundo > 0.9): 1891
+Nitidez mínima / mediana / máxima: 0.0 / 574.3 / 3384.2</pre>
+<table>
+<tr><th style="width:38%">Linha</th><th>O que significa</th></tr>
+<tr><td>Formatos [(224, 224, 3)]</td><td>todas as 11.250 imagens têm o mesmo tamanho e são RGB, então não foi preciso redimensionar nada</td></tr>
+<tr><td>IDs/Caminhos repetidos: 0</td><td>nenhuma imagem está ao mesmo tempo no treino e na validação: <b>sem vazamento por imagem</b></td></tr>
+<tr><td>Rótulos batem: True</td><td>o rótulo de cada manifesto é igual ao do labels.csv</td></tr>
+<tr><td>Quase brancas: 1.891</td><td>imagens com mais de 90% de pixels claros (cinza &gt; 220), praticamente todas ADI ou BACK</td></tr>
+<tr><td>Nitidez 0,0 / 574 / 3.384</td><td>variância do Laplaciano: existem imagens totalmente lisas (0, fundo vazio) e outras muito texturizadas</td></tr>
+</table>
+
+<h4><code>resumo_por_classe.csv</code>: médias por classe (valores reais)</h4>
+<table>
+<tr><th>Classe</th><th>Brilho (0–255)</th><th>Contraste</th><th>Saturação</th><th>Nitidez</th><th>Fração branca</th></tr>
+<tr><td>ADI</td><td class="n">234,3</td><td class="n">18,1</td><td class="n">0,03</td><td class="n">174</td><td class="n">0,87</td></tr>
+<tr><td>BACK</td><td class="n">239,3</td><td class="n">4,2</td><td class="n">0,01</td><td class="n">13</td><td class="n">0,97</td></tr>
+<tr><td>DEB</td><td class="n">153,2</td><td class="n">34,2</td><td class="n">0,40</td><td class="n">906</td><td class="n">0,11</td></tr>
+<tr><td>LYM</td><td class="n">97,4</td><td class="n">53,9</td><td class="n">0,49</td><td class="n">803</td><td class="n">0,06</td></tr>
+<tr><td>MUC</td><td class="n">189,7</td><td class="n">31,7</td><td class="n">0,20</td><td class="n">481</td><td class="n">0,24</td></tr>
+<tr><td>MUS</td><td class="n">174,8</td><td class="n">28,7</td><td class="n">0,34</td><td class="n">699</td><td class="n">0,16</td></tr>
+<tr><td>NORM</td><td class="n">146,4</td><td class="n">44,5</td><td class="n">0,35</td><td class="n">752</td><td class="n">0,14</td></tr>
+<tr><td>STR</td><td class="n">170,0</td><td class="n">30,6</td><td class="n">0,31</td><td class="n">848</td><td class="n">0,12</td></tr>
+<tr><td>TUM</td><td class="n">149,5</td><td class="n">39,9</td><td class="n">0,35</td><td class="n">1.169</td><td class="n">0,12</td></tr>
+</table>
+<div class="caixa azul"><span class="rotulo">Como ler esta tabela</span>
+<ul>
+<li><b>ADI × BACK:</b> o brilho é quase igual (234 × 239); o que muda é a nitidez (174 × 13). Ou seja, quem separa as duas é a <b>textura</b>.</li>
+<li><b>LYM</b> é a mais escura (97) e a mais saturada (0,49): muitos núcleos roxos.</li>
+<li><b>MUC</b> é clara (190) e pouco nítida (481), parecida com o que uma imagem <b>desfocada</b> vira. Isso explica por que, na robustez, imagens desfocadas são classificadas como MUC.</li>
+<li><b>DEB, MUS, NORM, STR e TUM</b> têm brilho de 146–175 e saturação de 0,31–0,40, todas parecidas. A separação depende da textura.</li>
+</ul></div>
+<figure><img src="../projeto/outputs/eda/cor_e_qualidade_por_classe.png" style="width:82%">
+<figcaption><code>cor_e_qualidade_por_classe.png</code>: cada caixa vai do 1º ao 3º quartil, a linha laranja é a mediana e as hastes mostram a faixa típica (outliers omitidos). Caixas que não se sobrepõem indicam uma medida que separa bem as classes.</figcaption></figure>
+<p>Outros arquivos: <code>distribuicao_classes.csv/.png</code> (1.000 de treino e 250 de validação por classe), <code>exemplos_por_classe.png</code> (6 imagens de cada classe), <code>cor_media_por_classe.png</code> (barras R, G e B, com um quadrado na cor média real) e <code>estatisticas_imagens.csv</code> (as medidas de cada uma das 11.250 imagens).</p>
+</div>
+
+<div class="parte">
+<h3>3.2 Treino e avaliação: <code>src/rodar.py --config X</code> → <code>outputs/X/</code></h3>
+<h4>Cada linha do terminal</h4>
+<table>
+<tr><th style="width:44%">Linha</th><th>Significado</th></tr>
+<tr><td><code>características de train: (9000, 43) em 40s</code></td><td>uma matriz de 9.000 linhas (imagens) × 43 colunas (características). Só aparece quando calcula de verdade; com cache, nada é impresso</td></tr>
+<tr><td><code>características de estresse: (2250, 43)</code></td><td>as imagens de validação perturbadas com os nossos parâmetros</td></tr>
+<tr><td><code>{"config": "D", "tempo_treino_s": 0.9}</code></td><td>a Random Forest treinou em 0,9 s</td></tr>
+<tr><td><code>validação F1-macro: 0.9375</code></td><td>desempenho nas imagens limpas</td></tr>
+<tr><td><code>estresse F1-macro: 0.821 {...}</code></td><td>desempenho na validação de estresse, no total e por tipo. <b>É esse número que usamos para escolher.</b></td></tr>
+<tr><td><code>robustez F1-macro: 0.7525 {...}</code></td><td>a avaliação final no robustness.csv, por tipo: <code>brightness_contrast</code> = brilho/contraste, <code>gaussian_blur</code> = desfoque, <code>gaussian_noise</code> = ruído</td></tr>
+<tr><td><code>queda validação -> robustez: 0.185</code></td><td>0,9375 − 0,7525 = 0,185, ou seja, 18,5 pontos</td></tr>
+<tr><td><code>inferência robustez: 25.8 s</code></td><td>tempo para perturbar, pré-processar, extrair e predizer as 2.250 imagens (limite do enunciado: 10 min)</td></tr>
+<tr><td><code>CSVs de entrega copiados para ...</code></td><td>só aparece na config D: os dois CSVs vão para a raiz de <code>projeto/</code></td></tr>
+</table>
+
+<h4>Os arquivos de <code>outputs/X/</code></h4>
+<table>
+<tr><th style="width:36%">Arquivo</th><th>Conteúdo</th></tr>
+<tr><td><code>predictions_validation.csv</code></td><td>uma linha por imagem de validação: <code>image_id, predicted_label, confidence</code></td></tr>
+<tr><td><code>predictions_estresse.csv</code></td><td>o mesmo para a validação de estresse (uso interno)</td></tr>
+<tr><td><code>predictions_robustness.csv</code></td><td>o mesmo para o robustness.csv (IDs começam com <code>robust_</code>)</td></tr>
+<tr><td><code>metricas.json</code></td><td>todas as métricas da configuração (detalhado abaixo)</td></tr>
+<tr><td><code>relatorio_validacao/estresse/robustez.txt</code></td><td>precisão, revocação e F1 por classe (<code>classification_report</code>)</td></tr>
+<tr><td><code>matriz_confusao_*.png</code></td><td>as três matrizes de confusão</td></tr>
+<tr><td><code>avaliador_oficial_*.json</code></td><td>a saída do <code>evaluate_pathoshift_crc.mjs</code> da disciplina</td></tr>
+</table>
+
+<h4>Um CSV de predição (as 3 primeiras linhas reais da proposta, robustez)</h4>
+<pre>image_id,predicted_label,confidence
+robust_ADI_ADI-CLLCEYMI,BACK,0.7833     ← era ADI com brilho/contraste: ERRO (78% das árvores votaram BACK)
+robust_ADI_ADI-CLLLIDRP,ADI,0.9833      ← acerto, com JPEG
+robust_ADI_ADI-CLLRDNRH,ADI,0.8433      ← acerto, com desfoque</pre>
+<p>O <code>image_id</code> tem o nome da classe, mas o modelo <b>nunca</b> o vê: ele só recebe os 43 números. O enunciado proíbe usar nomes como atalho, e nós não usamos.</p>
+
+<h4><code>metricas.json</code>: os campos</h4>
+<table>
+<tr><th style="width:36%">Campo</th><th>Significado (valores da D)</th></tr>
+<tr><td><code>config</code>, <code>seed</code></td><td>"D", 42</td></tr>
+<tr><td><code>tempo_treino_s</code></td><td>0,8: segundos de treino da Random Forest</td></tr>
+<tr><td><code>validacao.acuracia / f1_macro</code></td><td>0,9373 / 0,9375</td></tr>
+<tr><td><code>validacao.f1_por_classe</code></td><td>F1 de cada uma das 9 classes</td></tr>
+<tr><td><code>validacao.avaliador_oficial_ok</code></td><td>true: o avaliador oficial aceitou o CSV e deu o mesmo F1-macro</td></tr>
+<tr><td><code>estresse.f1_macro_por_perturbacao</code></td><td>brilho 0,785 · JPEG 0,890 · desfoque 0,728 · ruído 0,876</td></tr>
+<tr><td><code>robustez.f1_macro_por_perturbacao</code></td><td>brilho 0,637 · JPEG 0,888 · desfoque 0,697 · ruído 0,772</td></tr>
+<tr><td><code>tempo_inferencia_robustez_s</code>, <code>nucleos_cpu</code></td><td>25,8 s com 4 núcleos</td></tr>
+<tr><td><code>queda_f1_validacao_para_robustez</code></td><td>0,185</td></tr>
+</table>
+</div>
+
+<div class="parte">
+<h4><code>relatorio_validacao.txt</code> do baseline (A): como ler</h4>
+<pre>              precision    recall  f1-score   support
+         ADI      0.992     0.984     0.988       250
+        BACK      0.996     1.000     0.998       250
+         DEB      0.944     0.948     0.946       250
+         LYM      0.996     0.996     0.996       250
+         MUC      0.963     0.932     0.947       250
+         MUS      0.962     0.908     0.934       250
+        NORM      0.901     0.944     0.922       250
+         STR      0.865     0.900     0.882       250
+         TUM      0.924     0.924     0.924       250
+    accuracy                          0.948      2250
+   macro avg      0.949     0.948     0.949      2250
+weighted avg      0.949     0.948     0.949      2250</pre>
+<ul>
+<li><b>support</b> = quantas imagens reais da classe existem (250 cada).</li>
+<li><b>macro avg / f1-score = 0,949</b> é o nosso F1-macro. Como as classes são balanceadas, a média ponderada (<b>weighted avg</b>) dá o mesmo valor.</li>
+<li><b>BACK: recall 1,000</b> significa que todas as imagens de fundo foram encontradas. <b>STR</b> é a pior classe (0,882): estroma é confundido com DEB e MUS.</li>
+</ul>
+
+<h4>A proposta (D) no robustness.csv: <code>relatorio_robustez.txt</code></h4>
+<pre>              precision    recall  f1-score   support
+         ADI      0.843     0.772     0.806       250
+        BACK      0.821     0.992     0.899       250
+         DEB      0.872     0.708     0.781       250
+         LYM      0.987     0.944     0.965       250
+         MUC      0.504     0.716     0.592       250
+         MUS      0.686     0.760     0.721       250
+        NORM      0.742     0.576     0.649       250
+         STR      0.676     0.652     0.664       250
+         TUM      0.762     0.640     0.696       250
+    accuracy                          0.751      2250
+   macro avg      0.766     0.751     0.752      2250</pre>
+<ul>
+<li><b>BACK:</b> revocação 0,992, mas precisão de só 0,821. Ele acha quase todos os fundos, mas também chama de BACK as ADI estouradas.</li>
+<li><b>MUC:</b> precisão 0,504 com revocação 0,716. É a "classe-sumidouro": recebe erros de várias outras classes.</li>
+<li><b>LYM</b> é a mais robusta (0,965): é escura e saturada, e nenhuma perturbação apaga isso.</li>
+<li><b>NORM:</b> revocação de 0,576, o pior recall. Ela vai para MUC (49) e TUM (28).</li>
+</ul>
+
+<figure><img src="../projeto/outputs/D/matriz_confusao_robustez.png" style="width:56%">
+<figcaption>Matriz de confusão da proposta no robustness.csv. Linhas = classe real, colunas = prevista. Repare na <b>coluna MUC</b>, cheia de erros vindos de NORM (49), STR (49), TUM (30) e MUS (24), e na <b>célula ADI → BACK (51)</b>.</figcaption></figure>
+
+<h4><code>avaliador_oficial_*.json</code></h4>
+<p>É a saída do script oficial da disciplina: <code>samples</code>, <code>accuracy</code>, <code>f1_macro</code>, <code>by_class</code> (precisão, revocação, F1 e support) e <code>confusion_matrix</code>. O <code>rodar.py</code> compara esse <code>f1_macro</code> com o nosso e <b>para com erro</b> se a diferença passar de 0,001. Se o arquivo existe, o CSV está no formato correto do contrato.</p>
+
+<h4>O cache: <code>outputs/cache/</code></h4>
+<p>Guarda as matrizes de características (<code>D_train.npy</code>, etc.). Na segunda execução o script pula a extração e termina em segundos. <b>Apague a pasta para recalcular tudo.</b> Quando o cache é usado, o <code>metricas.json</code> mantém o último tempo de inferência medido de verdade.</p>
+</div>
+
+<div class="parte">
+<h3>3.3 Comparações e erros: <code>src/figuras.py</code> → <code>outputs/figuras/</code></h3>
+<h4><code>comparacao_estresse.csv</code> (escolha) e <code>comparacao_robustez.csv</code> (final)</h4>
+<table>
+<tr><th>Config.</th><th>Val. limpa</th><th>Estresse</th><th>Robustez</th><th>Brilho</th><th>JPEG</th><th>Desfoque</th><th>Ruído</th><th>Queda</th></tr>
+<tr><td>A</td><td class="n">0,949</td><td class="n">0,730</td><td class="n">0,653</td><td class="n">0,571</td><td class="n">0,879</td><td class="n">0,506</td><td class="n">0,568</td><td class="n">0,296</td></tr>
+<tr><td>B</td><td class="n">0,939</td><td class="n">0,760</td><td class="n">0,685</td><td class="n">0,539</td><td class="n">0,844</td><td class="n">0,566</td><td class="n">0,735</td><td class="n">0,255</td></tr>
+<tr><td>C</td><td class="n">0,944</td><td class="n">0,772</td><td class="n">0,681</td><td class="n">0,626</td><td class="n">0,869</td><td class="n">0,622</td><td class="n">0,549</td><td class="n">0,263</td></tr>
+<tr class="dest"><td>D</td><td class="n">0,938</td><td class="n">0,821</td><td class="n">0,752</td><td class="n">0,637</td><td class="n">0,888</td><td class="n">0,697</td><td class="n">0,772</td><td class="n">0,185</td></tr>
+</table>
+<p style="font-size:9pt;color:#4A4257">As colunas Brilho, JPEG, Desfoque e Ruído são do robustness.csv. A queda é validação limpa − robustez.</p>
+<div class="caixa azul"><span class="rotulo">Leitura coluna por coluna</span>
+<ul>
+<li><b>Ruído:</b> B (0,735) e D (0,772) ganham muito; C (0,549) não ajuda. <b>A mediana é quem resolve o ruído.</b></li>
+<li><b>Brilho:</b> C (0,626) e D (0,637) ganham; B (0,539) até piora. <b>A normalização é quem resolve o brilho.</b></li>
+<li><b>Desfoque:</b> C (0,622) ganha mais que B (0,566). A normalização devolve o contraste que o desfoque tirou. D combina os dois (0,697).</li>
+<li><b>JPEG:</b> todas as configurações ficam perto de 0,85–0,89. O JPEG com qualidade 35 quase não atrapalha.</li>
+<li><b>Validação limpa:</b> todas entre 0,938 e 0,949. Pré-processar custa pouco.</li>
+</ul></div>
+
+<h4><code>analise_erros.txt</code>, com comentários</h4>
+<pre>Erros: 560 de 2250 (24.9%)
+
+Taxa de erro por perturbação (A = baseline, D = proposta):
+                  erro_A  erro_D
+JPEG               0.121   0.112     ← quase igual
+brilho/contraste   0.410   0.357
+desfoque           0.475   0.308     ← maior ganho absoluto
+ruído              0.381   0.219     ← maior ganho relativo
+
+10 confusões mais frequentes (real -> predito), por perturbação:
+               n  JPEG  brilho  desfoque  ruído
+ADI   BACK    51     6      44         1      0   ← quase tudo brilho
+NORM  MUC     49    10      14        24      1   ← desfoque
+STR   MUC     49     1      21        27      0
+TUM   MUC     30     1       7        22      0
+NORM  TUM     28     1       5         0     22   ← ruído
+DEB   STR     26     0       4        19      3
+TUM   NORM    26     2       5        17      2
+TUM   MUS     26     1      16         0      9
+MUS   MUC     24     1       7        16      0
+MUS   STR     23     4       0        15      4
+
+Confiança média (D): acertos = 0.656, erros = 0.435
+  com confiança &gt;= 0.5: 63.1% das imagens, acurácia 0.889
+  com confiança &gt;= 0.8: 22.5% das imagens, acurácia 0.968
+
+Baseline errava e proposta acerta (consertados): 314
+Baseline acertava e proposta erra (piorados):     94
+Consertados por perturbação: desfoque 111, ruído 111, brilho 63, JPEG 29
+Piorados por perturbação:    brilho 33, JPEG 24, ruído 20, desfoque 17</pre>
+<ul>
+<li>A <b>taxa de erro</b> é 1 − acurácia, separada por tipo de perturbação.</li>
+<li>A <b>tabela de confusões</b> mostra qual perturbação causa cada erro. É daí que vêm as três histórias da análise de erros.</li>
+<li><b>Confiança:</b> quando o modelo está seguro (≥ 0,8), acerta 97% das vezes. Isso permitiria mandar os casos incertos para revisão humana.</li>
+<li><b>Consertados × piorados:</b> a proposta não é melhor em toda imagem, mas o saldo é de +220.</li>
+</ul>
+</div>
+
+<div class="parte">
+<h4>As figuras de exemplo</h4>
+<figure><img src="../projeto/outputs/figuras/exemplos_acertos_erros.png" style="width:100%">
+<figcaption><code>exemplos_acertos_erros.png</code>. Em cima, um acerto de cada classe; embaixo, um exemplo de cada uma das 9 confusões mais comuns. A legenda diz "real X → previsto Y", a perturbação e a confiança. As imagens aparecem <b>como entraram no pipeline</b>: já perturbadas e antes do pré-processamento.</figcaption></figure>
+<div class="caixa azul"><span class="rotulo">O que apontar nesta figura</span>
+<ul>
+<li>1º erro (ADI → BACK, brilho): a imagem está quase toda branca, e as membranas sumiram.</li>
+<li>Erros → MUC com desfoque: tecidos borrados ficam lisos e rosados, parecidos com muco.</li>
+<li>Acerto de STR com confiança 0,19: acertou "por pouco", e a confiança baixa avisou isso.</li>
+</ul></div>
+<figure><img src="../projeto/outputs/figuras/baseline_vs_proposta.png" style="width:100%">
+<figcaption><code>baseline_vs_proposta.png</code>. Em cima, imagens que o baseline errava e a proposta acertou (314 no total); embaixo, o contrário (94). As legendas mostram a previsão de A e a de D.</figcaption></figure>
+<figure><img src="../projeto/outputs/figuras/perturbacoes_e_preproc.png" style="width:100%">
+<figcaption><code>perturbacoes_e_preproc.png</code>. A mesma imagem de TUM (recorte central 112×112) com cada perturbação, em cima, e após a proposta, embaixo.</figcaption></figure>
+</div>
+
+<!-- ============================== PARTE 4 ============================== -->
+<div class="parte">
+<h2>Parte 4 · Slide a slide</h2>
+<p>Para cada slide: <b>o que aparece</b>, <b>de onde vem cada número</b>, <b>o que falar</b> e <b>o que podem perguntar</b>. As notas do apresentador dentro do deck trazem o roteiro resumido.</p>
+
+<div class="slide"><span class="quem">Pedro</span><h4>Slide 1 · Capa</h4>
+<p><b>Mostra:</b> título, subtítulo, nomes, data e o aviso "sem finalidade clínica".</p>
+<p><b>Falar (≈ 20 s):</b> apresentar o grupo e dizer em uma frase o que fizemos: um classificador simples de tecidos e um pré-processamento que o deixa mais resistente a imagens piores. Anunciar a ordem: Pedro, Thiago, Luiz e João.</p></div>
+
+<div class="slide"><span class="quem">Pedro</span><h4>Slide 2 · Pergunta</h4>
+<p><b>Mostra:</b> a pergunta, as duas hipóteses (ruído → mediana; brilho → normalização) e por que F1-macro.</p>
+<p><b>Falar (≈ 1 min):</b> imagens reais variam com o equipamento, e um modelo bom em imagens limpas pode falhar. Hipótese 1: o ruído cria pixels isolados, e a mediana os remove. Hipótese 2: brilho/contraste é quase L → a·L + b, e padronizar média e desvio desfaz isso (exemplo 2.8). F1-macro dá peso igual às 9 classes.</p>
+<p><b>Pergunta provável:</b> "Por que não acurácia?" → Com classes balanceadas as duas ficam parecidas, mas o F1-macro mostra quando uma classe vai mal; a acurácia pode esconder isso. O enunciado exige F1-macro e métricas por classe.</p></div>
+
+<div class="slide"><span class="quem">Pedro</span><h4>Slide 3 · Dados</h4>
+<p><b>Mostra:</b> uma imagem de cada classe (<code>uma_por_classe.png</code>) e três cards: 11.250 imagens; brilho como pista forte; cor não basta.</p>
+<p><b>De onde vem:</b> as contagens vêm de <code>distribuicao_classes.csv</code>; "nenhum ID repetido" vem de <code>checagens.txt</code>; as observações de brilho e textura vêm de <code>resumo_por_classe.csv</code> (seção 3.1).</p>
+<p><b>Falar (≈ 1 min):</b> nomear as 9 classes; dizer que verificamos que não há imagem repetida entre treino e validação; a análise inicial mostrou que o brilho separa ADI e BACK do resto, então normalizar o brilho tinha um custo, e a ablação C mede isso.</p>
+<p><b>Pergunta provável:</b> "Isso vale como validação clínica?" → Não. O dataset não tem ID de paciente, então tiles do mesmo paciente podem estar no treino e na validação.</p></div>
+
+<div class="slide"><span class="quem">Thiago</span><h4>Slide 4 · Baseline: 43 características + Random Forest</h4>
+<p><b>Mostra:</b> quatro cards (6 de cor RGB, 24 de HSV, 10 de LBP, 3 de bordas) e a linha da Random Forest.</p>
+<p><b>Falar (≈ 1 min 15 s):</b> explicar cada família, com o LBP com calma: compara com 8 vizinhos, vira um código, e o histograma descreve a textura (exemplo 2.6). Random Forest com 300 árvores e seed 42, sem ajuste. Confiança = fração de votos. Frase-chave: "só o pré-processamento muda entre baseline e proposta".</p>
+<p><b>Perguntas prováveis:</b> "Por que 43 e não mais?" → Cobrimos cor, textura e bordas com números explicáveis e rápidos (~16 ms por imagem); o objetivo era comparar pré-processamentos, não maximizar a nota. "Por que 300 árvores?" → Um valor comum e estável; não ajustamos para não usar a validação além do necessário.</p></div>
+
+<div class="slide"><span class="quem">Thiago</span><h4>Slide 5 · Ótimo nas imagens limpas, frágil nas perturbadas</h4>
+<p><b>Mostra:</b> 0,949 (validação limpa) e 0,653 (robustness.csv), com os erros típicos MUS → STR (14), NORM → TUM (10) e STR → DEB (10).</p>
+<p><b>De onde vem:</b> <code>outputs/A/metricas.json</code> e <code>outputs/A/matriz_confusao_validacao.png</code>.</p>
+<p><b>Falar (≈ 45 s):</b> o baseline é muito bom, e os poucos erros são entre classes de cor parecida. Mas com as perturbações cai quase 30 pontos. Passar para o Luiz: "o que estraga as imagens e como tentamos consertar".</p></div>
+
+<div class="slide"><span class="quem">Luiz</span><h4>Slide 6 · Perturbações, antes e depois</h4>
+<p><b>Mostra:</b> <code>perturbacoes_e_preproc.png</code>.</p>
+<p><b>Falar (≈ 1 min):</b> listar os parâmetros: brilho 0,15 com contraste 1,2; JPEG 35; desfoque σ 1,2; ruído σ 12. Na linha de baixo: a mediana limpou o ruído; no brilho, a parte que estourou virou cinza chapado, porque informação cortada não volta (exemplo 2.9).</p>
+<p><b>Pergunta provável:</b> "Qual fórmula de brilho vocês usaram?" → <code>(x − 0,5)·c + 0,5 + b</code>, documentada no README e no relatório, porque o enunciado não define uma. Uma fórmula diferente mudaria os números dessa perturbação.</p></div>
+
+<div class="slide"><span class="quem">Luiz</span><h4>Slide 7 · Proposta: duas transformações</h4>
+<p><b>Mostra:</b> dois cards (mediana 3×3 e normalização de L) e a tabela A, B, C, D.</p>
+<p><b>Falar (≈ 1 min 15 s):</b> mediana × média (exemplo 2.4); LAB separa luz de cor; a fórmula e as referências 66,1 e 12,9 vêm do treino; B e C são ablações.</p>
+<p><b>Perguntas prováveis:</b> "Por que não normalizar a cor toda (Reinhard completo ou Macenko)?" → Queríamos o mínimo que corrige as perturbações testadas, que são de luminosidade; mexer em a e b mudaria a cor dos corantes, que é informação útil. Fica como trabalho futuro. "Por que 3×3?" → É o menor filtro que remove ruído pontual; janelas maiores apagam textura fina.</p></div>
+
+<div class="slide"><span class="quem">Luiz</span><h4>Slide 8 · Protocolo: escolher sem espiar</h4>
+<p><b>Mostra:</b> os três passos (treinar, escolher, avaliar uma vez) e a tabela da validação de estresse: A 0,730 · B 0,760 · C 0,772 · D 0,821.</p>
+<p><b>De onde vem:</b> <code>outputs/figuras/comparacao_estresse.csv</code>.</p>
+<p><b>Falar (≈ 1 min):</b> o enunciado proíbe escolher pelo robustness.csv. Por isso criamos uma versão perturbada da validação com parâmetros mais fracos e seeds próprias. A regra "maior F1-macro aí" foi fixada antes. D venceu, e só depois rodamos o robustness.csv, uma vez. Passar para o João.</p>
+<p><b>Pergunta provável:</b> "Usar os mesmos tipos de perturbação não é vazamento?" → Os tipos estão descritos no enunciado; não usamos os parâmetros, as seeds nem os resultados do robustness.csv. A validação pode ser usada para escolher método.</p></div>
+
+<div class="slide"><span class="quem">João</span><h4>Slide 9 · Resultados</h4>
+<p><b>Mostra:</b> 0,653 → 0,752; −1,1 ponto na validação limpa; o gráfico <code>comparacao_robustez.png</code>.</p>
+<p><b>Falar (≈ 1 min 15 s):</b> a queda caiu de 29,6 para 18,5 pontos. No gráfico: a barra laranja (B) sobe no ruído, a verde (C) sobe no brilho e no desfoque, e a amarela (D) é a maior em todas as perturbações. A ordem repete a da validação de estresse (só B e C trocam, por 0,004). O custo é de 1,1 ponto na validação limpa, porque a normalização apaga a pista de brilho.</p>
+<p><b>Pergunta provável:</b> "Por que a normalização ajudou no desfoque?" → O desfoque reduz o desvio de L, ou seja, o contraste. A padronização devolve o desvio de referência, e as características de borda voltam para uma escala parecida com a do treino.</p></div>
+
+<div class="slide"><span class="quem">João</span><h4>Slide 10 · Análise de erros</h4>
+<p><b>Mostra:</b> <code>exemplos_acertos_erros.png</code> e três cards: ADI → BACK (51), tudo → MUC, NORM → TUM (28).</p>
+<p><b>De onde vem:</b> <code>analise_erros.txt</code> (seção 3.3).</p>
+<p><b>Falar (≈ 1 min 15 s):</b> 560 erros. ADI → BACK: 44 dos 51 são de brilho, porque as membranas estouram. MUC "sumidouro": precisão 0,50, quase tudo por desfoque. NORM → TUM: 22 dos 28 por ruído. Confiança: 0,66 nos acertos e 0,44 nos erros; com ≥ 0,8, acerta 97%. Saldo: 314 consertadas e 94 pioradas.</p>
+<p><b>Pergunta provável:</b> "Dá para corrigir ADI → BACK?" → Não por pré-processamento: o valor cortado em 255 se perdeu. Só ajudaria no treino, por exemplo com aumentação de brilho, ou com características que não dependam das membranas claras.</p></div>
+
+<div class="slide"><span class="quem">João</span><h4>Slide 11 · Conclusões</h4>
+<p><b>Mostra:</b> o que aprendemos (3 itens), as limitações (3 itens) e a reprodutibilidade.</p>
+<p><b>Falar (≈ 1 min):</b> hipótese confirmada: forte no ruído e no desfoque, moderada no brilho, pequena no JPEG. Limitações: sem ID de paciente, uma origem só, perturbações sintéticas, corte em 255 e desfoque ainda como pior caso. Tudo roda em CPU em ~10 min, com resultados idênticos. Agradecer e abrir para perguntas.</p></div>
+</div>
+
+<!-- ============================== PARTE 5 ============================== -->
+<div class="parte">
+<h2>Parte 5 · Banco de perguntas da defesa</h2>
+
+<div class="qa">
+<h3>Gerais (todos devem saber)</h3>
+<p class="q">1. Qual é a pergunta do trabalho e qual foi a resposta?</p>
+<p class="a">Se mediana + normalização de L reduzem a queda de F1-macro sob perturbações. Sim: de 0,653 para 0,752 na robustez, e a queda foi de 29,6 para 18,5 pontos, ao custo de 1,1 ponto na validação limpa.</p>
+<p class="q">2. Qual foi a queda de F1-macro entre validação e robustez?</p>
+<p class="a">Baseline: 0,949 → 0,653 (0,296). Proposta: 0,938 → 0,752 (0,185).</p>
+<p class="q">3. Como vocês garantem que não houve vazamento?</p>
+<p class="a">O treino usa só train.csv; checamos que não há IDs ou caminhos repetidos; as referências de L vêm do treino; a escolha foi feita na validação de estresse; o robustness.csv rodou uma vez, sem ajustes; e o nome do arquivo nunca vira característica.</p>
+<p class="q">4. O resultado é reproduzível?</p>
+<p class="a">Sim. Há seeds fixas, e rodamos do zero três vezes (inclusive a partir do zip e com 4 núcleos), obtendo CSVs idênticos byte a byte. Basta <code>python reproduzir.py</code>.</p>
+<p class="q">5. Vocês usaram IA?</p>
+<p class="a">Sim, o Claude Code para programar, depurar e redigir, declarado no relatório. A verificação foi nossa: avaliador oficial, reexecução e inspeção visual. Nenhum modelo pré-treinado, todo o processamento local.</p>
+
+<h3>Difíceis</h3>
+<p class="q">6. Por que não uma rede neural (CNN)?</p>
+<p class="a">O foco era medir o efeito do <i>processamento de imagens</i>. Com características explicáveis e um classificador simples, a diferença vem só do pré-processamento, e conseguimos explicar <i>por que</i> cada perturbação atrapalha. Uma CNN provavelmente teria nota maior, mas seria mais difícil de interpretar e de rodar em CPU.</p>
+<p class="q">7. A validação de estresse não é "trapaça", já que usa os mesmos tipos de perturbação?</p>
+<p class="a">Os tipos estão no enunciado. Usamos parâmetros e seeds diferentes, mais fracos, aplicados à validação, que o enunciado permite usar para escolher. Nunca olhamos o resultado do robustness.csv antes de fixar a escolha.</p>
+<p class="q">8. Se a normalização apaga o brilho, por que ADI e BACK ainda são bem classificadas?</p>
+<p class="a">Porque a textura (LBP, Sobel, Laplaciano) e a saturação ainda separam ADI e BACK, e porque após a normalização elas ainda têm histogramas HSV próprios (saturação quase zero). A perda foi pequena: ADI 0,988 → 0,984 na validação.</p>
+<p class="q">9. Por que a proposta piora algumas imagens (94)?</p>
+<p class="a">A mediana apaga um pouco de textura fina útil, e a normalização apaga o brilho absoluto. Em algumas imagens essas pistas eram as decisivas. É o custo que aparece no −1,1 ponto da validação limpa.</p>
+<p class="q">10. A confiança é uma probabilidade calibrada?</p>
+<p class="a">Não formalmente: não fizemos calibração. Mas ela é informativa: 0,66 nos acertos contra 0,44 nos erros, e 97% de acurácia com confiança ≥ 0,8.</p>
+<p class="q">11. E se o brilho fosse para baixo (imagem mais escura)?</p>
+<p class="a">A normalização trataria da mesma forma, e provavelmente melhor, porque estouro em 0 é raro em H&amp;E, que é clara. Não testamos isso; seria um bom experimento futuro.</p>
+<p class="q">12. O que vocês fariam com mais tempo?</p>
+<p class="a">Aumentação de dados no treino (treinar com imagens perturbadas aleatoriamente), um deblur ou realce de bordas para o desfoque, normalização de cor completa (Macenko) e testar com dados de outro hospital.</p>
+</div>
+
+<h3>Checklist por pessoa (até 07/12)</h3>
+<table>
+<tr><th style="width:16%">Quem</th><th>Precisa conseguir explicar sem olhar</th></tr>
+<tr><td>Pedro</td><td>as 9 classes; os números das partições; o <code>checagens.txt</code>; a tabela do resumo por classe (3.1); por que não é validação clínica; o protocolo e a tabela de partições; a seção de IA</td></tr>
+<tr><td>Thiago</td><td>as 43 características e o LBP à mão (2.6); Sobel e Laplaciano; Random Forest e confiança (2.10); precisão, revocação, F1 e F1-macro com o exemplo do MUC (2.11); ler o <code>relatorio_validacao.txt</code> e a matriz de confusão; o contrato do CSV</td></tr>
+<tr><td>Luiz</td><td>as 4 perturbações e a fórmula de brilho com o exemplo de corte (2.9); mediana × média (2.4); LAB e a normalização com o exemplo z = 1 (2.8); a validação de estresse e por que não é vazamento; as ablações B e C</td></tr>
+<tr><td>João</td><td>a tabela de comparação coluna a coluna (3.3); o gráfico; o <code>analise_erros.txt</code> inteiro; os 3 padrões de erro e suas causas; confiança; consertadas × pioradas; as limitações</td></tr>
+<tr><td>Todos</td><td>a Parte 1 de cor; rodar <code>python reproduzir.py</code> uma vez; ensaiar a própria fala com o cronômetro (cerca de 2 a 3 min por pessoa)</td></tr>
+</table>
+</div>
+
+</body>
+</html>

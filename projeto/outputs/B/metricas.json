@@ -1,7 +1,7 @@
 {
   "config": "B",
   "seed": 42,
-  "tempo_treino_s": 0.9,
+  "tempo_treino_s": 2.0,
   "validacao": {
     "acuracia": 0.9391,
     "f1_macro": 0.9394,
@@ -39,8 +39,8 @@
       "gaussian_noise": 0.8241
     }
   },
-  "tempo_inferencia_robustez_s": 0.1,
-  "nucleos_cpu": 16,
+  "tempo_inferencia_robustez_s": 16.8,
+  "nucleos_cpu": 4,
   "robustez": {
     "acuracia": 0.6822,
     "f1_macro": 0.6846,
